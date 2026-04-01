@@ -28,8 +28,15 @@ export const ChatPanel: React.FC<Props> = ({ socket, myId, messages }) => {
         const vv = (window as any).visualViewport;
         if (!vv) return;
         const onResize = () => {
-            const offset = window.innerHeight - vv.height - vv.offsetTop;
+            // Görsel viewport yüksekliği değiştiğinde offset hesapla
+            // Klavyenin kapladığı alanı bulmak için window.innerHeight (toplam) - vv.height (kalan)
+            const offset = window.innerHeight - vv.height;
             setKeyboardOffset(Math.max(0, offset));
+            
+            // Panel açıksa ve klavye açıldıysa mesajlara odaklan
+            if (open && offset > 50) {
+                setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+            }
         };
         vv.addEventListener('resize', onResize);
         vv.addEventListener('scroll', onResize);
@@ -37,7 +44,7 @@ export const ChatPanel: React.FC<Props> = ({ socket, myId, messages }) => {
             vv.removeEventListener('resize', onResize);
             vv.removeEventListener('scroll', onResize);
         };
-    }, []);
+    }, [open]);
 
     // Yeni mesaj gelince unread say + toast göster (panel kapalıysa)
     useEffect(() => {
